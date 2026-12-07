@@ -175,7 +175,6 @@ def cmd_show(a):
 def cmd_find(a):
     r = [t for t in rows(load(a.root), a) if t["status"] == "APPROVED" and t["scope"] == "client"]
     if a.house:
-        r += [t for t in rows(argparse.Namespace(client="HOUSE", sheet=a.sheet, kind=a.kind), a) if False]
         r += [t for t in load(a.root)["templates"] if t["scope"] == "house" and t["status"] == "APPROVED" and (not a.sheet or t["sheet"] == a.sheet) and (not a.kind or t["kind"] == a.kind)]
     if a.projection:
         r = [t for t in r if t["projection"] == a.projection]

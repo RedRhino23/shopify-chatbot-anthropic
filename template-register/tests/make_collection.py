@@ -39,6 +39,10 @@ def make(path, kind, rng, n):
     elif kind == "lines":
         for a, b in (((ox, oy), (ox + W, oy)), ((ox + W, oy), (ox + W, oy + H)), ((ox + W, oy + H), (ox, oy + H)), ((ox, oy + H), (ox, oy))):
             m.add_line(a, b)
+    elif kind == "gappy":            # four lines that fall short of the corners by up to 0.8 mm
+        g = 0.8
+        for a, b in (((ox + g, oy), (ox + W - g, oy)), ((ox + W, oy + g), (ox + W, oy + H - g)), ((ox + W - g, oy + H), (ox + g, oy + H)), ((ox, oy + H - g), (ox, oy + g))):
+            m.add_line(a, b)
     elif kind == "block":
         f = d.blocks.new("FRAME")
         f.add_lwpolyline([(0, 0), (W, 0), (W, H), (0, H)], close=True)
@@ -59,6 +63,7 @@ def main(out):
     for i in range(6): make(f"{out}/CLIENTA/J{i}.dxf", "lwpoly", rng, i)
     for i in range(4): make(f"{out}/CLIENTB/J{i}.dxf", "lines", rng, i)
     for i in range(4): make(f"{out}/CLIENTC/J{i}.dxf", "block", rng, i)
+    for i in range(4): make(f"{out}/CLIENTD/J{i}.dxf", "gappy", rng, i)
     make(f"{out}/CLIENTB/odd.dxf", "odd", rng, 0)
     make(f"{out}/CLIENTB/noborder.dxf", "noborder", rng, 0)
 

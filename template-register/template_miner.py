@@ -37,6 +37,7 @@ from ezdxf.addons.importer import Importer
 
 SIZES = {"A4": (297, 210), "A3": (420, 297), "A2": (594, 420), "A1": (841, 594), "A0": (1189, 841)}
 R = 0.5  # rounding, mm
+FRAME_TOL = 1.0  # a frame drawn as four lines may overshoot or fall short at the corners by this much (mm)
 
 
 def rd(v):
@@ -70,12 +71,13 @@ def rects(msp):
                 hl.append((round(min(s_.x, f_.x), 1), round(max(s_.x, f_.x), 1), round(s_.y, 1)))
             elif abs(s_.x - f_.x) < 0.01 and abs(s_.y - f_.y) > 1:
                 vl.append((round(s_.x, 1), round(min(s_.y, f_.y), 1), round(max(s_.y, f_.y), 1)))
+    tol = FRAME_TOL
     for i, (xa, xb, ya) in enumerate(hl):
         for (xc, xd, yb) in hl[i + 1:]:
-            if abs(xa - xc) <= 0.2 and abs(xb - xd) <= 0.2 and abs(yb - ya) > 1:
+            if abs(xa - xc) <= tol and abs(xb - xd) <= tol and abs(yb - ya) > 1:
                 y0, y1 = min(ya, yb), max(ya, yb)
-                left = any(abs(x - xa) <= 0.2 and ylo <= y0 + 0.2 and yhi >= y1 - 0.2 for x, ylo, yhi in vl)
-                right = any(abs(x - xb) <= 0.2 and ylo <= y0 + 0.2 and yhi >= y1 - 0.2 for x, ylo, yhi in vl)
+                left = any(abs(x - xa) <= tol and ylo <= y0 + tol and yhi >= y1 - tol for x, ylo, yhi in vl)
+                right = any(abs(x - xb) <= tol and ylo <= y0 + tol and yhi >= y1 - tol for x, ylo, yhi in vl)
                 if left and right:
                     out.append((xa, y0, xb, y1))
     return out
