@@ -11,8 +11,8 @@ Looks at blocks whose name contains "weld" (or --block). For each block it tries
    some Appendix B size and angle. It lists the ones that do not, and the worst deviation of those that do.
 It also lists where each block is inserted and at what scale: a symbol inserted at scale 14 is 14 times the standard's size on paper
 unless the sheet is scaled the same. --scale is the model-to-paper factor for the sheet (1 = drawn at paper size).
-It reads geometry only. It cannot tell whether the right symbol is used for the right weld, which side of the reference line it sits
-on, or whether the perpendicular leg is on the left (cl 2.3.11, see the 1101-2.3.11 item). Exit 1 if anything is OFF.
+It checks the perpendicular leg is on the left (cl 2.3.11) for fillet, bevel and J symbols, and warns about mirrored inserts. It cannot tell whether
+the right symbol is used for the right weld, or which side of the reference line a symbol sits on. Exit 1 if anything is OFF.
 Values are Appendix B read by eye from page images: confirm against the printed page.
 """
 import argparse
@@ -87,6 +87,11 @@ def measure(label, actual, nom, unit="mm"):
             "ok": dev <= (TOL if unit == "mm" else TOLA) + 1e-6}
 
 
+def leg_left(label, ok):
+    """cl 2.3.11: the perpendicular leg of fillet, bevel and J symbols is on the left."""
+    return {"what": label, "actual": "left" if ok else "right", "nominal": "left", "dev": 0 if ok else 1, "unit": "side", "ok": ok}
+
+
 def classify(ps):
     """Return (symbol name, [measurements]) for one simple symbol, else None."""
     lines = [p for p in ps if p["k"] == "line"]
@@ -100,7 +105,8 @@ def classify(ps):
     if arcs and len(lines) in (1, 2) and len(arcs) in (1, 2) and len(ps) <= 4:
         # J-butt: one vertical line + one arc; U-butt: two verticals + two arcs
         if len(lines) == 1 and len(arcs) == 1 and vertical(lines[0]):
-            return "J-butt (B4)", [measure("height", lines[0]["len"], P["B4_J_butt"]["height"]), measure("radius", arcs[0]["r"], P["B4_J_butt"]["radius"])], ""
+            return "J-butt (B4)", [measure("height", lines[0]["len"], P["B4_J_butt"]["height"]), measure("radius", arcs[0]["r"], P["B4_J_butt"]["radius"]),
+                                   leg_left("perpendicular leg side (cl 2.3.11)", arcs[0]["c"][0] > lines[0]["p0"][0])], ""
         if len(lines) == 2 and len(arcs) == 2 and all(vertical(l) for l in lines):
             return "U-butt (B7)", [measure("height", lines[0]["len"], P["B7_U_butt"]["height"]), measure("radius", arcs[0]["r"], P["B7_U_butt"]["radius"])], ""
         return None
@@ -125,10 +131,11 @@ def classify(ps):
                 name = "fillet (B6)" if ok_base else None
                 if name:
                     return name, [measure("vertical leg", v["len"], P["B6_fillet"]["height"]), measure("angle", min(d["ang"], 180 - d["ang"]), 45, "deg"),
-                                  measure("diagonal", d["len"], v["len"] * S2)], ""
+                                  measure("diagonal", d["len"], v["len"] * S2), leg_left("perpendicular leg side (cl 2.3.11)", far[0] > vt[0])], ""
             if any(near(e, vb) for e in ends):         # diagonal starts at the foot of the vertical, runs up: bevel-butt
+                far = [e for e in ends if not near(e, vb)][0]
                 return "bevel-butt (B3)", [measure("vertical leg", v["len"], P["B3_bevel_butt"]["height"]), measure("angle", min(d["ang"], 180 - d["ang"]), 45, "deg"),
-                                           measure("diagonal", d["len"], P["B3_bevel_butt"]["height"] * S2)], ""
+                                           measure("diagonal", d["len"], P["B3_bevel_butt"]["height"] * S2), leg_left("perpendicular leg side (cl 2.3.11)", far[0] > vb[0])], ""
         if diag(a) and diag(b):
             sh = [(x, y) for x in (a["p0"], a["p1"]) for y in (b["p0"], b["p1"]) if near(x, y)]
             if sh:
@@ -181,11 +188,14 @@ def main():
         ps = prims(doc.blocks.get(n), a.scale)
         ins = uses.get(n, [])
         print(f"block '{n}': {len(ps)} primitives; inserted {len(ins)} time(s)" + (f" at scale {sorted(set(ins))}" if ins else ""))
+        if any(x < 0 for x in ins):
+            print("  WARNING   some inserts are mirrored (negative X scale): a mirrored symbol has its perpendicular leg on the right, against cl 2.3.11")
+            bad += 1
         res = classify(ps) if len(ps) <= 4 else None
         if res:
             name, ms, note = res
             ok = all(m["ok"] for m in ms)
-            print(f"  {'CONFORMS' if ok else 'OFF':<9} {name}: " + "; ".join(f"{m['what']} {m['actual']} (std {m['nominal']}, off {m['dev']} {m['unit']})" + ("" if m["ok"] else " <-- OUT") for m in ms))
+            print(f"  {'CONFORMS' if ok else 'OFF':<9} {name}: " + "; ".join((f"{m['what']} {m['actual']} (std {m['nominal']}, off {m['dev']} {m['unit']})" if m["unit"] != "side" else f"{m['what']}: {m['actual']}") + ("" if m["ok"] else " <-- OUT") for m in ms))
             if note:
                 print(f"            note: {note}")
             report.append({"block": n, "mode": "shape", "symbol": name, "ok": ok, "measures": ms})
