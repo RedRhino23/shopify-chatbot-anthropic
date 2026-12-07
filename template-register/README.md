@@ -62,3 +62,9 @@ A drawing's client (the register's customer, for example AFJ) is not always who 
 - a labelled field (`CLIENT:`) and the text beside or below it (AFJ-style borders), or
 - fixed title block text matching a rule in `end_clients.toml` (a border that belongs to an end client, such as a BHP border), or, if there is no rule, a guess from company-looking text that is not ours (labelled "guess").
 Each cluster gets `end_client` when at least `--threshold` of its drawings agree; otherwise `end_client_counts` shows the mix (an AFJ border used for several end clients is a field, not one end client). `MINED/end-clients.csv` lists every drawing with its end client and where it was found. `--register` passes `--end-client` to the template register when the cluster has one, and the field travels in `export-package`. Real names go in `end_clients.toml` (git-ignored); `end_clients.example.toml` shows the format. Tested on the real BHP and AFJ borders and on a synthetic mixed set; the real collection has not been run.
+
+## Update 07/12/2026: borders and blocks, and a regression test
+- Border detection now also finds a frame drawn as four separate lines, and a frame inside a block (blocks are opened up for detection).
+- Drafts now keep arcs and circles (with angles) and copy shared blocks, such as logos, into the draft. A block that cannot be copied is listed in `blocks_not_copied`; linked images (a logo as an external IMAGE) are counted as `linked_images` and are not copied.
+- `python tests/run_tests.py` builds a synthetic collection (three border constructions, an odd sheet, a drawing with no border) and checks the miner, end client, register, approve, find and the export package (21 checks, all pass).
+- Still not done: title block positions for files with no ATTDEF fields are found only as changing text; a frame made of lines that do not quite meet (gaps over 0.2 mm) is not detected; nothing has run on the real collection.

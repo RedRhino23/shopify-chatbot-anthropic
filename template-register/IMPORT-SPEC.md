@@ -7,6 +7,8 @@ Written 14/11/2026 by the auto-draft review chat at Ross's request. This is a PR
 - `template_miner.py` builds draft templates from the drawing collection.
 - NEW: `template_register.py --root R export-package OUT [--approved-only]` writes `OUT/templates.jsonl` and `OUT/manifest.json`. One JSON line per template version, sorted keys and order, so the same register gives a byte-identical package (tested). It refuses to write if any file is missing or differs from its recorded hash. File bytes are NOT in the package: each record has the file's path under the register root and its sha256.
 
+Added 07/12/2026: the package records now carry `end_client` (optional), set when a mined border belongs to one end client (for example a BHP border). The miner also writes `end-clients.csv`, one row per drawing, for the register's end client / site field at drawing import.
+
 ## Fit with the register's rules
 - FR-42 / section 5.10: borders and block libraries "don't get drawing numbers". Templates are NOT drawings: no DC number, no revision row, no transmittal. They are their own records, referenced by drawings ("Border used", autodraft-handoff section 1; `border` in the REQUIREMENTS 482 schema sketch).
 - Golden rule 1 (append-only): an approved template version is never updated or deleted. Superseding or retiring is a new state or a new version.
@@ -15,11 +17,11 @@ Written 14/11/2026 by the auto-draft review chat at Ross's request. This is a PR
 - Golden rule 8: no new framework; no AGPL. The import is a Django management command like `legacy_import`.
 
 ## Proposed requirement (number to be assigned by the register chat, for Ross to approve)
-> **FR-1xx (S) Template register.** The register holds drawing templates (2D border and title block, 3D model template). Each template version records: template id and version, kind (2d, 3d), scope (customer, house), customer, client account id, name, sheet size, orientation, projection (first or third), who owns the revision system (client or AFJ), default purpose (sales, manufacture, both), title block field tags, layers, file (hash-checked), status (draft, approved, retired), who approved it and when, and the AS 1100 deviations list. An approved version is read-only for ever. Drawings can name the template they used ("Border used"). Templates are staff-only.
+> **FR-1xx (S) Template register.** The register holds drawing templates (2D border and title block, 3D model template). Each template version records: template id and version, kind (2d, 3d), scope (customer, house), customer, client account id, name, sheet size, orientation, projection (first or third), who owns the revision system (client or AFJ), default purpose (sales, manufacture, both), end client (the site owner, when it is an end client's own border), title block field tags, layers, file (hash-checked), status (draft, approved, retired), who approved it and when, and the AS 1100 deviations list. An approved version is read-only for ever. Drawings can name the template they used ("Border used"). Templates are staff-only.
 
 ## Data model (sketch; the database-engineer decides)
 - `Template(template_id, kind, scope, customer FK null, client_account_id, family FK null for 3d, name, created_by)` one row per template.
-- `TemplateVersion(template FK, version, sheet, orientation, projection, units, rev_owner, purpose_default, title_block_tags JSON, layers JSON, text_heights JSON, file FK, sha256, status, approved_by, approved_on, locked_on, source, notes, as1100_deviations, source_key unique)` append-only after approval.
+- `TemplateVersion(template FK, version, end_client (text, or FK to a customer or site; optional), sheet, orientation, projection, units, rev_owner, purpose_default, title_block_tags JSON, layers JSON, text_heights JSON, file FK, sha256, status, approved_by, approved_on, locked_on, source, notes, as1100_deviations, source_key unique)` append-only after approval.
 - `Drawing.border_template` (FK to TemplateVersion, null) replaces the free-text "Border used".
 - Status changes are audit rows (record()), like every other register change.
 

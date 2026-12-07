@@ -32,6 +32,8 @@ from pathlib import Path
 import math
 
 import ezdxf
+from ezdxf import disassemble
+from ezdxf.addons.importer import Importer
 
 SIZES = {"A4": (297, 210), "A3": (420, 297), "A2": (594, 420), "A1": (841, 594), "A0": (1189, 841)}
 R = 0.5  # rounding, mm
@@ -41,16 +43,41 @@ def rd(v):
     return round(v / R) * R
 
 
+def flat(msp):
+    """Everything in model space with blocks opened up (frames are often inside a block)."""
+    try:
+        return list(disassemble.recursive_decompose(msp))
+    except Exception:
+        return list(msp)
+
+
 def rects(msp):
+    """Axis-aligned rectangles: closed 4-point polylines, and four separate lines that meet at the corners."""
     out = []
-    for e in msp:
-        if e.dxftype() == "LWPOLYLINE":
+    hl, vl = [], []
+    for e in flat(msp):
+        t = e.dxftype()
+        if t == "LWPOLYLINE":
             pts = [(p[0], p[1]) for p in e.get_points("xy")]
             if len(pts) >= 4 and (e.closed or (len(pts) == 5 and pts[0] == pts[-1])):
                 xs, ys = [p[0] for p in pts], [p[1] for p in pts]
                 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
                 if all((abs(p[0] - x0) < 0.01 or abs(p[0] - x1) < 0.01) and (abs(p[1] - y0) < 0.01 or abs(p[1] - y1) < 0.01) for p in pts):
                     out.append((x0, y0, x1, y1))
+        elif t == "LINE":
+            s_, f_ = e.dxf.start, e.dxf.end
+            if abs(s_.y - f_.y) < 0.01 and abs(s_.x - f_.x) > 1:
+                hl.append((round(min(s_.x, f_.x), 1), round(max(s_.x, f_.x), 1), round(s_.y, 1)))
+            elif abs(s_.x - f_.x) < 0.01 and abs(s_.y - f_.y) > 1:
+                vl.append((round(s_.x, 1), round(min(s_.y, f_.y), 1), round(max(s_.y, f_.y), 1)))
+    for i, (xa, xb, ya) in enumerate(hl):
+        for (xc, xd, yb) in hl[i + 1:]:
+            if abs(xa - xc) <= 0.2 and abs(xb - xd) <= 0.2 and abs(yb - ya) > 1:
+                y0, y1 = min(ya, yb), max(ya, yb)
+                left = any(abs(x - xa) <= 0.2 and ylo <= y0 + 0.2 and yhi >= y1 - 0.2 for x, ylo, yhi in vl)
+                right = any(abs(x - xb) <= 0.2 and ylo <= y0 + 0.2 and yhi >= y1 - 0.2 for x, ylo, yhi in vl)
+                if left and right:
+                    out.append((xa, y0, xb, y1))
     return out
 
 
@@ -89,9 +116,12 @@ def entities(msp, ox, oy):
             elif t == "LWPOLYLINE":
                 pts = tuple((rd(p[0] - ox), rd(p[1] - oy)) for p in e.get_points("xy"))
                 out.append((("POLY", e.dxf.layer, pts, bool(e.closed)), None))
-            elif t in ("ARC", "CIRCLE"):
+            elif t == "ARC":
                 c = e.dxf.center
-                out.append(((t, e.dxf.layer, rd(c.x - ox), rd(c.y - oy), rd(e.dxf.radius)), None))
+                out.append((("ARC", e.dxf.layer, rd(c.x - ox), rd(c.y - oy), rd(e.dxf.radius), round(e.dxf.start_angle), round(e.dxf.end_angle)), None))
+            elif t == "CIRCLE":
+                c = e.dxf.center
+                out.append((("CIRCLE", e.dxf.layer, rd(c.x - ox), rd(c.y - oy), rd(e.dxf.radius)), None))
             elif t == "TEXT":
                 p = e.dxf.insert
                 out.append((("TEXT", e.dxf.layer, rd(p.x - ox), rd(p.y - oy), round(e.dxf.height, 1)), e.dxf.text.strip()))
@@ -100,7 +130,7 @@ def entities(msp, ox, oy):
                 out.append((("MTEXT", e.dxf.layer, rd(p.x - ox), rd(p.y - oy), round(e.dxf.char_height, 1)), e.plain_text().strip()))
             elif t == "INSERT":
                 p = e.dxf.insert
-                out.append((("INSERT", e.dxf.layer, e.dxf.name, rd(p.x - ox), rd(p.y - oy)), None))
+                out.append((("INSERT", e.dxf.layer, e.dxf.name, rd(p.x - ox), rd(p.y - oy), round(e.dxf.xscale, 3), round(e.dxf.yscale, 3), round(e.dxf.rotation)), None))
         except Exception:
             pass
     return out
@@ -257,7 +287,7 @@ def main():
                         seen.add(k); cnt[k] += 1
             need = a.threshold * n
             shared = [k for k, c in cnt.items() if c >= need]
-            d = ezdxf.new("R2010"); m2 = d.modelspace(); ox = oy = 0.0; blk = d.blocks.new("TITLE_FIELDS"); fields = []
+            d = ezdxf.new("R2010"); m2 = d.modelspace(); ox = oy = 0.0; blk = d.blocks.new("TITLE_FIELDS"); fields = []; inserts = []
             for k in shared:
                 kind = k[0]
                 if kind in ("TEXT", "MTEXT"):
@@ -272,13 +302,43 @@ def main():
                     m2.add_line(k[2][0], k[2][1], dxfattribs={"layer": k[1]})
                 elif kind == "POLY":
                     m2.add_lwpolyline(list(k[2]), close=k[3], dxfattribs={"layer": k[1]})
-                elif kind in ("ARC", "CIRCLE"):
-                    pass  # arcs lose angles in the key; left out of drafts, shown for review in the report
+                elif kind == "ARC":
+                    m2.add_arc((k[2], k[3]), k[4], k[5], k[6], dxfattribs={"layer": k[1]})
+                elif kind == "CIRCLE":
+                    m2.add_circle((k[2], k[3]), k[4], dxfattribs={"layer": k[1]})
+                elif kind == "INSERT":
+                    inserts.append(k)
+            copied, not_copied = [], []
+            if inserts:   # copy each shared block's definition from a member drawing, then place it
+                try:
+                    srcdoc = ezdxf.readfile(members[0]["file"])
+                except Exception:
+                    srcdoc = None
+                imp = Importer(srcdoc, d) if srcdoc is not None else None
+                for k in inserts:
+                    name = k[2]
+                    try:
+                        if imp is None or name not in srcdoc.blocks:
+                            raise KeyError(name)
+                        if name not in copied:
+                            imp.import_block(name)
+                            copied.append(name)
+                        m2.add_blockref(name, (k[3], k[4]), dxfattribs={"xscale": k[5], "yscale": k[6], "rotation": k[7], "layer": k[1]})
+                    except Exception:
+                        if name not in not_copied:
+                            not_copied.append(name)
+                if imp is not None:
+                    try:
+                        imp.finalize()
+                    except Exception:
+                        pass
+            n_images = sum(1 for _ in ezdxf.readfile(members[0]["file"]).modelspace().query("IMAGE")) if True else 0
             if fields:
                 m2.add_blockref("TITLE_FIELDS", (0, 0))
             draft = out / "drafts" / f"{cid}.dxf"
             d.saveas(draft)
-            row.update(draft=str(draft), fields=fields, shared_entities=len(shared))
+            row.update(draft=str(draft), fields=fields, shared_entities=len(shared), blocks_copied=copied, blocks_not_copied=not_copied,
+                       linked_images=n_images)
             if a.register and row["sheet"].startswith("FRAME"):
                 print(f"  {cid}: scaled frame ({row['sheet']}); not auto-registered. Add by hand with --sheet once the real sheet size is known.")
             elif a.register:
