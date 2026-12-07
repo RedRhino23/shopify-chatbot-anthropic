@@ -27,7 +27,10 @@ def collect(dxf):
             texts.append([s.strip(), p.x, p.y, float(e.dxf.char_height if t == "MTEXT" else e.dxf.height), rot])
         elif t in ("LINE", "ARC", "CIRCLE", "ELLIPSE", "SPLINE", "LWPOLYLINE", "POLYLINE"):
             lay = doc.layers.get(e.dxf.layer) if e.dxf.layer in doc.layers else None
-            dashed = lay is not None and lay.dxf.linetype.upper() != "CONTINUOUS"
+            lt = e.dxf.linetype.upper() if e.dxf.hasattr("linetype") else "BYLAYER"
+            if lt == "BYLAYER":
+                lt = lay.dxf.linetype.upper() if lay is not None else "CONTINUOUS"
+            dashed = lt not in ("CONTINUOUS", "BYBLOCK")
             pts = [(v.x, v.y) for v in make_path(e).flattening(0.05)]
             lines.append((dashed, pts))
     return lines, texts

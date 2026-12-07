@@ -24,8 +24,10 @@ Licences: ezdxf (MIT), pdfplumber (MIT), numpy/scipy/matplotlib (BSD), reportlab
 
 Self-test (builds PDFs from any DXF with known faults: missing line, extra line, wrong number, moved number, shifted and scaled copy):
 
-    python tests/run_tests.py some_drawing.dxf
+    python tests/run_tests.py [some_drawing.dxf]     (no argument: a built-in fixture, so it runs anywhere)
 
 Passes on the tied bellows, rubber joint, fabric joint, bellows and rack drawings.
 
 Real jobs: keep client PDFs and reports out of git.
+
+Fixed 07/12/2026: the automatic alignment ignored dashed result lines, so a source with a solid centre line where the result had a dashed one could be aligned slightly wrong and report a false 276 mm missing and extra edge. Dashed lines now count as continuous in alignment too, as in the scoring. Found by the new built-in fixture test.

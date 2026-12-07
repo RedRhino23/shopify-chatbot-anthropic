@@ -260,7 +260,7 @@ def auto_align(src, res, tol, step):
     """Try several starting transforms (identity, full bounding boxes, trimmed bounding boxes), then
     refine the best one by shift and scale, coarse to fine."""
     sp, _ = sample(src.segs, step * 2)
-    rp, _ = sample(res.segs, step)
+    rp, _ = sample(res.segs + res.dashed, step)   # dashed result lines count as continuous, as in the scoring below
     tree = cKDTree(rp)
     sa, ra = src.seg_array(), res.seg_array()
     sb, rb = bbox(sa), bbox(ra)

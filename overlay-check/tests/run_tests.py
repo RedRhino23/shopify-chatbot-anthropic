@@ -1,5 +1,5 @@
 """Self-test for overlay_check.py. Builds synthetic PDFs from a DXF with known faults and checks each is caught.
-    python tests/run_tests.py path/to/any.dxf
+    python tests/run_tests.py [path/to/any.dxf]   (no argument: a built-in fixture)
 Exit 0 only if every case behaves as expected."""
 import subprocess
 import sys
@@ -17,8 +17,11 @@ CASES = {  # name: (expected exit code, text that must appear)
 }
 
 
-def main(dxf):
+def main(dxf=None):
     tmp = Path(tempfile.mkdtemp())
+    if dxf is None:   # self-contained: build the fixture
+        dxf = str(tmp / "fixture.dxf")
+        subprocess.run([sys.executable, str(HERE / "fixture.py"), dxf], check=True)
     subprocess.run([sys.executable, str(HERE / "make_synthetic.py"), dxf, str(tmp)], check=True, capture_output=True)
     bad = 0
     for name, (code, needle) in CASES.items():
@@ -33,4 +36,4 @@ def main(dxf):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
