@@ -3,19 +3,20 @@
 """
 from html import escape
 
-W, H = 1240, 1190
+W, H = 1240, 1250
 INK, MUTED = "#1f2328", "#5b6470"
 GREY, GREYLINE = "#d9d9d9", "#9aa0a6"
 MVP = "#c4533b"
 BLUE, BLUELINE = "#6aa8ee", "#2f6fc0"
 GREEN = "#2a9d5c"
 
-REV = "C"
-DATE = "13/11/2026"
+REV = "D"
+DATE = "07/12/2026"
 REVS = [
     ("A", "13/11/2026", "First diagram, as received: steps 0 to 10, build order, testing row."),
     ("B", "13/11/2026", "Overlay check first, frozen real test set, local models only, NAS reference catalogue, decisions still open."),
     ("C", "13/11/2026", "Reviewer items: human sign-off (11), title block / drawing no. / revision step (9b), step 4 cross-check, step 8 limit, licences in open decisions. Title block added."),
+    ("D", "07/12/2026", "Step 8 checks views against the template's projection (no conversion). Step 9b takes the template from the new template register. AS 1100 profile built from the standard only. Weld symbol check added. Decisions updated."),
 ]
 
 out = []
@@ -86,9 +87,9 @@ arrow([(1100, 150), (1100, 106), (515, 106), (515, 130)], dashed=True, label="so
 # ---------------------------------------------------------------- re-draft
 panel(20, 340, 1200, 190, "Re-draft to AS 1100")
 box(40, 395, 130, 100, "7 Geometry clean-up", ["OCCT: trim, join,", "close profiles;", "check vs NAS values"], "mvp")
-box(195, 395, 130, 100, "8 View normalisation", ["Swap / realign views", "that exist. Never invent", "a projection the", "source did not show"], "later", "C")
+box(195, 395, 130, 100, "8 View check", ["Views follow the", "template's projection.", "No conversion; never", "invent a projection"], "later", "D")
 box(350, 395, 130, 100, "9 Re-draft to AS 1100", ["Model + drafting layer", "→ DXF: dims, blocks,", "parts list, balloons"], "mvp")
-box(505, 395, 140, 100, "9b Title block, no., rev", ["Client's own rev system", "kept (BHP's is BHP's).", "File name = drawing no.;", "file rev = title block rev"], "newmvp", "C")
+box(505, 395, 140, 100, "9b Template, title block", ["Approved template from", "the register (client's).", "Client's own rev system.", "File rev = title block rev"], "newmvp", "D")
 box(670, 395, 130, 100, "10 Check & review", ["Overlay diff, DOF = 0.", "Edits → model (6) or", "drafting layer (9)"], "bluemvp", "1st")
 box(825, 395, 130, 100, "11 Human sign-off", ["A drafter checks the", "overlay report and every", "flagged item. Nothing", "issues unchecked."], "newmvp", "C")
 box(985, 395, 215, 100, "Outputs", ["DXF · PDF · BOM (parts list,", "CSV/XLSX) · JSON/FCStd · STEP"], "mvp")
@@ -98,13 +99,15 @@ arrow([(645, 445), (670, 445)]); arrow([(800, 445), (825, 445)]); arrow([(955, 4
 
 # ---------------------------------------------------------------- supporting
 panel(20, 565, 1200, 150, "Supporting tracks")
-box(40, 600, 215, 100, "NAS reference catalogue", ["Known sizes, scales, part dims", "from past jobs. SQLite, read-only.", "Final issued rev only. Hints, not", "truth. No client names. Crawler: todo"], "blue", "B")
-box(300, 600, 210, 100, "0 AS 1100 profile", [".101, .201 + HB 47 as a DXF", "template: layers, linetypes,", "dim style, sheets, projection", "symbol"], "bluemvp")
-box(555, 600, 215, 100, "Synthetic data", ["build123d/OCCT parts → HLR", "views → AS 1100 / ISO / ASME", "→ PDF/PNG. Trains steps 3–5"], "blue")
-box(880, 600, 200, 100, "Parts catalogue", ["Parametric templates +", "BOM data: fasteners,", "flanges, bearings, sections"], "blue")
+box(40, 600, 200, 100, "NAS reference catalogue", ["Known sizes, scales, part", "dims from past jobs. SQLite,", "read-only. Final issued rev", "only. Hints. Crawler: todo"], "blue", "B")
+box(260, 600, 200, 100, "0 AS 1100 profile", ["From the standard only,", "clause by clause. 201 and", "1101.3 on file; 101 body", "missing. Masters differ."], "bluemvp", "D")
+box(480, 600, 210, 100, "Template register", ["2D and 3D, per client", "account. Mined from the", "collection, approved by", "Ross, then locked."], "bluemvp", "D")
+box(710, 600, 200, 100, "Synthetic data", ["build123d/OCCT parts → HLR", "views → AS 1100 / ISO /", "ASME → PDF/PNG. Trains 3–5"], "blue")
+box(930, 600, 240, 100, "Parts catalogue", ["Parametric templates +", "BOM data: fasteners,", "flanges, bearings, sections"], "blue")
 arrow([(105, 600), (105, 495)], label="known dims / scale check", lx=105, ly=548)
 arrow([(415, 600), (415, 495)], label="style rules", lx=415, ly=548)
-arrow([(730, 600), (730, 495)], dashed=True, label="corrections", lx=730, ly=548)
+arrow([(575, 600), (575, 497)], label="client template", lx=575, ly=548)
+arrow([(745, 600), (745, 495)], dashed=True, label="corrections", lx=745, ly=548)
 arrow([(970, 600), (970, 497)])
 arrow([(970, 497), (970, 240)], label="templates", lx=970, ly=300)
 
@@ -113,26 +116,29 @@ panel(20, 750, 1200, 125, "Testing")
 box(40, 785, 270, 80, "Overlay check (built)", ["Render result over source; per-entity", "scores; numbers must match.", "overlay-check/ in the repo; self-test passes"], "blue", "B")
 box(330, 785, 270, 80, "Synthetic round trip", ["DXF → render → pipeline → compare,", "at rising degradation"], "later")
 box(620, 785, 270, 80, "Frozen real test set", ["Past jobs from the NAS, redrawn by a", "drafter. Never used for training."], "new", "B")
-box(910, 785, 290, 80, "Metrics + CI gate", ["F1, CER, DOF; dimension satisfaction,", "fix count. AS 1100 linter, DXF opens", "in ODA / LibreCAD"], "later")
+box(910, 785, 290, 80, "Metrics + CI gate", ["F1, CER, DOF; dimension satisfaction,", "fix count. AS 1100 text and weld", "symbol checks (built), DXF opens"], "later")
 
 # ---------------------------------------------------------------- build order / decisions / title block
 text(30, 908, "Build order", 14, 700)
-for i, s in enumerate(["0. Overlay check (step 10 diff) + frozen test set of past jobs. Overlay check built.",
+for i, s in enumerate(["0. Overlay check (step 10 diff) built and tested. Frozen test set of past jobs still to pick.",
+                       "0b. Template register and miner built and tested on synthetic drawings. Real run waits on QD.",
                        "1. MVP: clean vector PDFs, rules only (terracotta steps: 0, 2, 6, 7, 9, 9b, 10, 11, outputs)",
                        "2. Synthetic data generator",
                        "3. Graph model replaces rules in step 5",
                        "4. Parts catalogue + step 5b (~10 families)",
                        "5. Raster path (step 3)",
                        "6. GD&T and multi-view"]):
-    text(30, 930 + i * 18, s, 11)
-text(30, 1070, "Decisions still open", 14, 700)
+    text(30, 930 + i * 17, s, 11)
+text(30, 1100, "Decisions still open", 14, 700)
 dec = ["Hosted AI vision model for client drawings? Assume NO: local models only until decided.",
        "Three BHP revision / file-naming questions: not yet received; add when available.",
        "NAS: where the crawler runs, what is on it, and whether any content is confidential.",
        "Licences: PyMuPDF is AGPL (the overlay check uses pdfplumber instead). Check the",
-       "   eDOCr2, DeepLSD and SegFormer weights before they go into the worker."]
+       "   eDOCr2, DeepLSD and SegFormer weights before they go into the worker.",
+       "AS 1100.101 body not on file: line types, scales, sheet layout wait on it. HB 47 not on file.",
+       "QD has been down: the DWG to DXF run and the real miner run are waiting on it."]
 for i, s in enumerate(dec):
-    text(30, 1092 + i * 17, s, 11)
+    text(30, 1122 + i * 17, s, 11)
 
 # title block (bottom right)
 tx, ty, tw = 810, 905, 410

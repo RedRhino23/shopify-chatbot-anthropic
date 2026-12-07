@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1190" width="1240" height="1190" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1250" width="1240" height="1250" font-family="Helvetica, Arial, sans-serif">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
-<rect width="1240" height="1190" fill="#fff"/>
+<rect width="1240" height="1250" fill="#fff"/>
 <text x="30" y="44" font-size="28" font-weight="700" fill="#1f2328" text-anchor="start" >PDF → AS 1100 drawing pipeline</text>
-<text x="30" y="68" font-size="14" font-weight="400" fill="#5b6470" text-anchor="start" >Read the true geometry, then re-draft it to AS 1100.   Rev C, 13/11/2026</text>
+<text x="30" y="68" font-size="14" font-weight="400" fill="#5b6470" text-anchor="start" >Read the true geometry, then re-draft it to AS 1100.   Rev D, 07/12/2026</text>
 <rect x="800" y="34" width="26" height="14" rx="3" fill="#d9d9d9" stroke="#c4533b" stroke-width="2.5"/>
 <text x="832" y="45" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >MVP step</text>
 <rect x="930" y="34" width="26" height="14" rx="3" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
@@ -69,26 +69,26 @@
 <text x="105.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >close profiles;</text>
 <text x="105.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >check vs NAS values</text>
 <rect x="195" y="395" width="130" height="100" rx="7" fill="#d9d9d9" stroke="#9aa0a6" stroke-width="1"/>
-<text x="260.0" y="415" font-size="9.2" font-weight="700" fill="#1f2328" text-anchor="middle" >8 View normalisation</text>
-<text x="260.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Swap / realign views</text>
-<text x="260.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >that exist. Never invent</text>
-<text x="260.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >a projection the</text>
-<text x="260.0" y="476.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >source did not show</text>
+<text x="260.0" y="415" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >8 View check</text>
+<text x="260.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Views follow the</text>
+<text x="260.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >template&#x27;s projection.</text>
+<text x="260.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >No conversion; never</text>
+<text x="260.0" y="476.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >invent a projection</text>
 <rect x="304.6" y="387" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
-<text x="311.8" y="398.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >C</text>
+<text x="311.8" y="398.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >D</text>
 <rect x="350" y="395" width="130" height="100" rx="7" fill="#d9d9d9" stroke="#c4533b" stroke-width="2.5"/>
 <text x="415.0" y="415" font-size="8.8" font-weight="700" fill="#1f2328" text-anchor="middle" >9 Re-draft to AS 1100</text>
 <text x="415.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Model + drafting layer</text>
 <text x="415.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >→ DXF: dims, blocks,</text>
 <text x="415.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >parts list, balloons</text>
 <rect x="505" y="395" width="140" height="100" rx="7" fill="#d9d9d9" stroke="#c4533b" stroke-width="2.5"/>
-<text x="575.0" y="415" font-size="8.3" font-weight="700" fill="#1f2328" text-anchor="middle" >9b Title block, no., rev</text>
-<text x="575.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Client&#x27;s own rev system</text>
-<text x="575.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >kept (BHP&#x27;s is BHP&#x27;s).</text>
-<text x="575.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >File name = drawing no.;</text>
-<text x="575.0" y="476.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >file rev = title block rev</text>
+<text x="575.0" y="415" font-size="8.3" font-weight="700" fill="#1f2328" text-anchor="middle" >9b Template, title block</text>
+<text x="575.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Approved template from</text>
+<text x="575.0" y="447.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >the register (client&#x27;s).</text>
+<text x="575.0" y="462.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Client&#x27;s own rev system.</text>
+<text x="575.0" y="476.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >File rev = title block rev</text>
 <rect x="624.6" y="387" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
-<text x="631.8" y="398.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >C</text>
+<text x="631.8" y="398.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >D</text>
 <rect x="670" y="395" width="130" height="100" rx="7" fill="#6aa8ee" stroke="#c4533b" stroke-width="2.5"/>
 <text x="735.0" y="415" font-size="10.8" font-weight="700" fill="#1f2328" text-anchor="middle" >10 Check &amp; review</text>
 <text x="735.0" y="433.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Overlay diff, DOF = 0.</text>
@@ -117,39 +117,52 @@
 <path d="M955,445 L985,445" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="20" y="565" width="1200" height="150" rx="8" fill="#fafafa" stroke="#d0d0d0"/>
 <text x="34" y="587" font-size="13" font-weight="400" fill="#5b6470" text-anchor="start" >Supporting tracks</text>
-<rect x="40" y="600" width="215" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
-<text x="147.5" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >NAS reference catalogue</text>
-<text x="147.5" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Known sizes, scales, part dims</text>
-<text x="147.5" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >from past jobs. SQLite, read-only.</text>
-<text x="147.5" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Final issued rev only. Hints, not</text>
-<text x="147.5" y="681.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >truth. No client names. Crawler: todo</text>
-<rect x="234.6" y="592" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
-<text x="241.8" y="603.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >B</text>
-<rect x="300" y="600" width="210" height="100" rx="7" fill="#6aa8ee" stroke="#c4533b" stroke-width="2.5"/>
-<text x="405.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >0 AS 1100 profile</text>
-<text x="405.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >.101, .201 + HB 47 as a DXF</text>
-<text x="405.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >template: layers, linetypes,</text>
-<text x="405.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >dim style, sheets, projection</text>
-<text x="405.0" y="681.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >symbol</text>
-<rect x="555" y="600" width="215" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
-<text x="662.5" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Synthetic data</text>
-<text x="662.5" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >build123d/OCCT parts → HLR</text>
-<text x="662.5" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >views → AS 1100 / ISO / ASME</text>
-<text x="662.5" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >→ PDF/PNG. Trains steps 3–5</text>
-<rect x="880" y="600" width="200" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
-<text x="980.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Parts catalogue</text>
-<text x="980.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Parametric templates +</text>
-<text x="980.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >BOM data: fasteners,</text>
-<text x="980.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >flanges, bearings, sections</text>
+<rect x="40" y="600" width="200" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
+<text x="140.0" y="620" font-size="12.9" font-weight="700" fill="#1f2328" text-anchor="middle" >NAS reference catalogue</text>
+<text x="140.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Known sizes, scales, part</text>
+<text x="140.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >dims from past jobs. SQLite,</text>
+<text x="140.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >read-only. Final issued rev</text>
+<text x="140.0" y="681.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >only. Hints. Crawler: todo</text>
+<rect x="219.6" y="592" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
+<text x="226.8" y="603.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >B</text>
+<rect x="260" y="600" width="200" height="100" rx="7" fill="#6aa8ee" stroke="#c4533b" stroke-width="2.5"/>
+<text x="360.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >0 AS 1100 profile</text>
+<text x="360.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >From the standard only,</text>
+<text x="360.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >clause by clause. 201 and</text>
+<text x="360.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >1101.3 on file; 101 body</text>
+<text x="360.0" y="681.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >missing. Masters differ.</text>
+<rect x="439.6" y="592" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
+<text x="446.8" y="603.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >D</text>
+<rect x="480" y="600" width="210" height="100" rx="7" fill="#6aa8ee" stroke="#c4533b" stroke-width="2.5"/>
+<text x="585.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Template register</text>
+<text x="585.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >2D and 3D, per client</text>
+<text x="585.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >account. Mined from the</text>
+<text x="585.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >collection, approved by</text>
+<text x="585.0" y="681.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Ross, then locked.</text>
+<rect x="669.6" y="592" width="14.4" height="16" rx="8" fill="#2a9d5c"/>
+<text x="676.8" y="603.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >D</text>
+<rect x="710" y="600" width="200" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
+<text x="810.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Synthetic data</text>
+<text x="810.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >build123d/OCCT parts → HLR</text>
+<text x="810.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >views → AS 1100 / ISO /</text>
+<text x="810.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >ASME → PDF/PNG. Trains 3–5</text>
+<rect x="930" y="600" width="240" height="100" rx="7" fill="#6aa8ee" stroke="#9aa0a6" stroke-width="1"/>
+<text x="1050.0" y="620" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Parts catalogue</text>
+<text x="1050.0" y="638.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >Parametric templates +</text>
+<text x="1050.0" y="652.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >BOM data: fasteners,</text>
+<text x="1050.0" y="667.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >flanges, bearings, sections</text>
 <path d="M105,600 L105,495" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="29.0" y="538" width="152" height="14" fill="#fff"/>
 <text x="105" y="548" font-size="10" font-weight="400" fill="#333" text-anchor="middle" >known dims / scale check</text>
 <path d="M415,600 L415,495" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="378.0" y="538" width="74" height="14" fill="#fff"/>
 <text x="415" y="548" font-size="10" font-weight="400" fill="#333" text-anchor="middle" >style rules</text>
-<path d="M730,600 L730,495" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
-<rect x="693.0" y="538" width="74" height="14" fill="#fff"/>
-<text x="730" y="548" font-size="10" font-weight="400" fill="#333" text-anchor="middle" >corrections</text>
+<path d="M575,600 L575,497" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="526.0" y="538" width="98" height="14" fill="#fff"/>
+<text x="575" y="548" font-size="10" font-weight="400" fill="#333" text-anchor="middle" >client template</text>
+<path d="M745,600 L745,495" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<rect x="708.0" y="538" width="74" height="14" fill="#fff"/>
+<text x="745" y="548" font-size="10" font-weight="400" fill="#333" text-anchor="middle" >corrections</text>
 <path d="M970,600 L970,497" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M970,497 L970,240" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="939.0" y="290" width="62" height="14" fill="#fff"/>
@@ -176,32 +189,35 @@
 <rect x="910" y="785" width="290" height="80" rx="7" fill="#d9d9d9" stroke="#9aa0a6" stroke-width="1"/>
 <text x="1055.0" y="805" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle" >Metrics + CI gate</text>
 <text x="1055.0" y="823.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >F1, CER, DOF; dimension satisfaction,</text>
-<text x="1055.0" y="837.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >fix count. AS 1100 linter, DXF opens</text>
-<text x="1055.0" y="852.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >in ODA / LibreCAD</text>
+<text x="1055.0" y="837.5" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >fix count. AS 1100 text and weld</text>
+<text x="1055.0" y="852.0" font-size="10.5" font-weight="400" fill="#333" text-anchor="middle" >symbol checks (built), DXF opens</text>
 <text x="30" y="908" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" >Build order</text>
-<text x="30" y="930" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >0. Overlay check (step 10 diff) + frozen test set of past jobs. Overlay check built.</text>
-<text x="30" y="948" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >1. MVP: clean vector PDFs, rules only (terracotta steps: 0, 2, 6, 7, 9, 9b, 10, 11, outputs)</text>
-<text x="30" y="966" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >2. Synthetic data generator</text>
-<text x="30" y="984" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >3. Graph model replaces rules in step 5</text>
-<text x="30" y="1002" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >4. Parts catalogue + step 5b (~10 families)</text>
-<text x="30" y="1020" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >5. Raster path (step 3)</text>
-<text x="30" y="1038" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >6. GD&amp;T and multi-view</text>
-<text x="30" y="1070" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" >Decisions still open</text>
-<text x="30" y="1092" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Hosted AI vision model for client drawings? Assume NO: local models only until decided.</text>
-<text x="30" y="1109" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Three BHP revision / file-naming questions: not yet received; add when available.</text>
-<text x="30" y="1126" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >NAS: where the crawler runs, what is on it, and whether any content is confidential.</text>
-<text x="30" y="1143" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Licences: PyMuPDF is AGPL (the overlay check uses pdfplumber instead). Check the</text>
-<text x="30" y="1160" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >   eDOCr2, DeepLSD and SegFormer weights before they go into the worker.</text>
-<rect x="810" y="905" width="410" height="217" fill="#fff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="30" y="930" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >0. Overlay check (step 10 diff) built and tested. Frozen test set of past jobs still to pick.</text>
+<text x="30" y="947" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >0b. Template register and miner built and tested on synthetic drawings. Real run waits on QD.</text>
+<text x="30" y="964" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >1. MVP: clean vector PDFs, rules only (terracotta steps: 0, 2, 6, 7, 9, 9b, 10, 11, outputs)</text>
+<text x="30" y="981" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >2. Synthetic data generator</text>
+<text x="30" y="998" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >3. Graph model replaces rules in step 5</text>
+<text x="30" y="1015" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >4. Parts catalogue + step 5b (~10 families)</text>
+<text x="30" y="1032" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >5. Raster path (step 3)</text>
+<text x="30" y="1049" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >6. GD&amp;T and multi-view</text>
+<text x="30" y="1100" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" >Decisions still open</text>
+<text x="30" y="1122" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Hosted AI vision model for client drawings? Assume NO: local models only until decided.</text>
+<text x="30" y="1139" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Three BHP revision / file-naming questions: not yet received; add when available.</text>
+<text x="30" y="1156" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >NAS: where the crawler runs, what is on it, and whether any content is confidential.</text>
+<text x="30" y="1173" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >Licences: PyMuPDF is AGPL (the overlay check uses pdfplumber instead). Check the</text>
+<text x="30" y="1190" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >   eDOCr2, DeepLSD and SegFormer weights before they go into the worker.</text>
+<text x="30" y="1207" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >AS 1100.101 body not on file: line types, scales, sheet layout wait on it. HB 47 not on file.</text>
+<text x="30" y="1224" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >QD has been down: the DWG to DXF run and the real miner run are waiting on it.</text>
+<rect x="810" y="905" width="410" height="302" fill="#fff" stroke="#1f2328" stroke-width="1.5"/>
 <line x1="810" y1="927" x2="1220" y2="927" stroke="#1f2328"/>
 <text x="818" y="921" font-size="12" font-weight="700" fill="#1f2328" text-anchor="start" >PDF → AS 1100 DRAWING PIPELINE</text>
-<text x="1212" y="921" font-size="12" font-weight="700" fill="#1f2328" text-anchor="end" >REV C</text>
+<text x="1212" y="921" font-size="12" font-weight="700" fill="#1f2328" text-anchor="end" >REV D</text>
 <line x1="810" y1="949" x2="1220" y2="949" stroke="#1f2328"/>
-<text x="818" y="943" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >DATE  13/11/2026</text>
+<text x="818" y="943" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >DATE  07/12/2026</text>
 <text x="960" y="943" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >SCALE  N.T.S</text>
 <text x="1060" y="943" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start" >DWG NO.  DC-AUTO-PIPE</text>
-<line x1="848" y1="949" x2="848" y2="1104" stroke="#1f2328"/>
-<line x1="918" y1="949" x2="918" y2="1104" stroke="#1f2328"/>
+<line x1="848" y1="949" x2="848" y2="1189" stroke="#1f2328"/>
+<line x1="918" y1="949" x2="918" y2="1189" stroke="#1f2328"/>
 <text x="829" y="963" font-size="10" font-weight="700" fill="#1f2328" text-anchor="middle" >REV</text>
 <text x="883" y="963" font-size="10" font-weight="700" fill="#1f2328" text-anchor="middle" >DATE</text>
 <text x="924" y="963" font-size="10" font-weight="700" fill="#1f2328" text-anchor="start" >WHAT CHANGED</text>
@@ -222,4 +238,11 @@
 <text x="924" y="1082" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >no. / revision step (9b), step 4 cross-check, step 8</text>
 <text x="924" y="1095" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >limit, licences in open decisions. Title block added.</text>
 <line x1="810" y1="1122" x2="1220" y2="1122" stroke="#888" stroke-width="0.6"/>
+<text x="829" y="1137" font-size="11" font-weight="700" fill="#1f2328" text-anchor="middle" >D</text>
+<text x="883" y="1137" font-size="10" font-weight="400" fill="#1f2328" text-anchor="middle" >07/12/2026</text>
+<text x="924" y="1137" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >Step 8 checks views against the template&#x27;s projection (no</text>
+<text x="924" y="1150" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >conversion). Step 9b takes the template from the new</text>
+<text x="924" y="1163" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >template register. AS 1100 profile built from the standard</text>
+<text x="924" y="1176" font-size="10" font-weight="400" fill="#1f2328" text-anchor="start" >only. Weld symbol check added. Decisions updated.</text>
+<line x1="810" y1="1207" x2="1220" y2="1207" stroke="#888" stroke-width="0.6"/>
 </svg>
