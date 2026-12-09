@@ -58,7 +58,9 @@ function Add-Log($id, $src, $out, $status, $sec, $bytes, $err) {
 foreach ($r in $rows) {
   $id = if ($r.master_id) { $r.master_id } else { 'NA' }
   $safe = ([IO.Path]::GetFileNameWithoutExtension($r.path) -replace '[^A-Za-z0-9._ -]', '_')
-  $out = Join-Path $OutDir ("{0}_{1}.dxf" -f $id, $safe)
+  $cl = if ($r.client) { ($r.client -replace '[^A-Za-z0-9._-]', '_') } else { '_noclient' }   # one folder per client: the miner reads the client from the folder name
+  New-Item -ItemType Directory -Force -Path (Join-Path $OutDir $cl) | Out-Null
+  $out = Join-Path (Join-Path $OutDir $cl) ("{0}_{1}.dxf" -f $id, $safe)
   if ((Test-Path -LiteralPath $out) -and ((Get-Item -LiteralPath $out).Length -gt 0)) { continue }
   if (-not (Test-Path -LiteralPath $r.path)) { Add-Log $id $r.path $out 'missing' 0 0 'source not found'; continue }
   if ($WhatIf) { Write-Host "would convert $($r.path) -> $out"; continue }

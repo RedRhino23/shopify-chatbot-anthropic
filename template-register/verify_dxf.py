@@ -22,16 +22,16 @@ def main():
     ap.add_argument("folder"); ap.add_argument("--out", default="verify.csv")
     a = ap.parse_args()
     rows, bad = [], 0
-    files = sorted(Path(a.folder).glob("*.dxf"))
+    files = sorted(Path(a.folder).rglob("*.dxf"))
     for f in files:
         try:
             doc = ezdxf.readfile(f)
             msp = doc.modelspace()
             b = find_border(msp)
-            rows.append([f.name, "ok", len(msp), doc.dxfversion, b[4] if b else "no border", ""])
+            rows.append([str(f.relative_to(a.folder)), "ok", len(msp), doc.dxfversion, b[4] if b else "no border", ""])
         except Exception as e:
             bad += 1
-            rows.append([f.name, "unreadable", 0, "", "", str(e)[:120]])
+            rows.append([str(f.relative_to(a.folder)), "unreadable", 0, "", "", str(e)[:120]])
     with open(a.out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["file", "status", "entities", "dxf_version", "border", "error"]); w.writerows(rows)
     withb = sum(1 for r in rows if r[1] == "ok" and r[4] != "no border")

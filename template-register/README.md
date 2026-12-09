@@ -68,3 +68,9 @@ Each cluster gets `end_client` when at least `--threshold` of its drawings agree
 - Drafts now keep arcs and circles (with angles) and copy shared blocks, such as logos, into the draft. A block that cannot be copied is listed in `blocks_not_copied`; linked images (a logo as an external IMAGE) are counted as `linked_images` and are not copied.
 - `python tests/run_tests.py` builds a synthetic collection (three border constructions, an odd sheet, a drawing with no border) and checks the miner, end client, register, approve, find and the export package (21 checks, all pass).
 - Still not done: title block positions for files with no ATTDEF fields are found only as changing text; a frame made of lines that do not quite meet (gaps over 0.2 mm) is not detected; nothing has run on the real collection.
+
+## Update 09/12/2026: ready for the first QD run
+- The miner now reads title blocks that are a block with attributes (the common AutoCAD case): attributes whose values change are listed as `attrib_fields`, constant ones as `attrib_fixed`, and an attribute tagged CLIENT or CUSTOMER gives the end client. A blank `CLIENT:` value no longer picks up the drawing title beneath it (found by the new test).
+- `pick_sample.py` takes a small spread-out sample from the manifest (default 12 per client, one from each year in turn).
+- `run_template_pipeline.ps1` runs manifest, sample, DWG to DXF (copies, one folder per client), verify, miner and a RESULT.txt summary in one command, and stops before approval. `RUNBOOK-QD.md` is the step-by-step for Ross.
+- Tests: `tests/run_tests.py` (45 checks) and `tests/test_powershell.py` (runs both PowerShell scripts under pwsh 7 with a fake converter; skipped if pwsh is absent). Not yet run: the AutoCAD conversion branch, Windows PowerShell 5.1, any real drawing.

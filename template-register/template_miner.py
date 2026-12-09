@@ -133,6 +133,9 @@ def entities(msp, ox, oy):
             elif t == "INSERT":
                 p = e.dxf.insert
                 out.append((("INSERT", e.dxf.layer, e.dxf.name, rd(p.x - ox), rd(p.y - oy), round(e.dxf.xscale, 3), round(e.dxf.yscale, 3), round(e.dxf.rotation)), None))
+                for at in e.attribs:    # title blocks are often a block with attributes: the values are the job's text
+                    ap_ = at.dxf.insert
+                    out.append((("ATTRIB", at.dxf.layer, at.dxf.tag, rd(ap_.x - ox), rd(ap_.y - oy), round(at.dxf.height, 1)), at.dxf.text.strip()))
         except Exception:
             pass
     return out
@@ -147,6 +150,8 @@ def in_title_region(key, w, h):
             return list(key[2])
         if key[0] in ("TEXT", "MTEXT"):
             return [(key[2], key[3])]
+        if key[0] == "ATTRIB":
+            return [(key[3], key[4])]
         if key[0] == "INSERT":
             return [(key[3], key[4])]
         return [(key[2], key[3])]
@@ -191,12 +196,19 @@ def end_client_of(ents, border, cfg):
     2. fixed text in the title block region that matches a known end client, or (guess) looks like a company name that is not ours."""
     x0, y0, w, h, sheet = border
     texts = [(k[2], k[3], s) for k, s in ents if k[0] in ("TEXT", "MTEXT") and s]
+    lab_rx = r"(?:" + "|".join(cfg["labels"]) + r")"
+    for k, sv in ents:           # an attribute whose tag is CLIENT (or CUSTOMER) holds the end client directly
+        if k[0] == "ATTRIB" and sv and re.fullmatch(lab_rx + r"[_ ]?(NAME)?", k[2].strip(), re.I):
+            code = to_code(sv, cfg)
+            return (code or norm_client(sv) or None), "attribute " + k[2], sv
     labels = [t for t in texts if re.fullmatch(r"(?:" + "|".join(cfg["labels"]) + r")\s*:?", t[2].strip(), re.I)]
     for lx, ly, _ in labels:
         best = None
         for tx, ty, s in texts:
             dx, dy = tx - lx, ty - ly
-            if (0 < dx <= 0.20 * w and -0.045 * h <= dy <= 0.012 * h) or (abs(dx) <= 0.02 * w and -0.05 * h <= dy < 0):
+            # beside the label (to the right, a little lower is fine) or directly below it, close. Not further: a blank value would otherwise
+            # pick up the drawing title underneath.
+            if (0 < dx <= 0.20 * w and -0.045 * h <= dy <= 0.012 * h) or (abs(dx) <= 0.02 * w and -0.025 * h <= dy < 0):
                 if re.fullmatch(r"[A-Za-z ]{1,14}:", s.strip()) or s.strip().rstrip(":").upper() in ("CLIENT", "CUSTOMER"):
                     continue
                 d = math.hypot(dx, dy * 3)
@@ -283,16 +295,20 @@ def main():
             for m in members:
                 seen = set()
                 for k, s in m["ents"]:
-                    if k[0] in ("TEXT", "MTEXT"):
+                    if k[0] in ("TEXT", "MTEXT", "ATTRIB"):
                         texts[k].append(s)
                     if k not in seen:
                         seen.add(k); cnt[k] += 1
             need = a.threshold * n
             shared = [k for k, c in cnt.items() if c >= need]
-            d = ezdxf.new("R2010"); m2 = d.modelspace(); ox = oy = 0.0; blk = d.blocks.new("TITLE_FIELDS"); fields = []; inserts = []
+            d = ezdxf.new("R2010"); m2 = d.modelspace(); ox = oy = 0.0; blk = d.blocks.new("TITLE_FIELDS"); fields = []; inserts = []; attrib_fields = []; attrib_fixed = []
             for k in shared:
                 kind = k[0]
-                if kind in ("TEXT", "MTEXT"):
+                if kind == "ATTRIB":
+                    vals = Counter(texts[k])
+                    rec = {"tag": k[2], "examples": [v for v, _ in vals.most_common(3)]}
+                    (attrib_fields if len(vals) > 1 and vals.most_common(1)[0][1] < need else attrib_fixed).append(rec)
+                elif kind in ("TEXT", "MTEXT"):
                     vals = Counter(texts[k])
                     if len(vals) > 1 and vals.most_common(1)[0][1] < need:   # same place, changing value: a field
                         tag = f"FIELD_{len(fields) + 1}"
@@ -339,7 +355,7 @@ def main():
                 m2.add_blockref("TITLE_FIELDS", (0, 0))
             draft = out / "drafts" / f"{cid}.dxf"
             d.saveas(draft)
-            row.update(draft=str(draft), fields=fields, shared_entities=len(shared), blocks_copied=copied, blocks_not_copied=not_copied,
+            row.update(draft=str(draft), fields=fields, shared_entities=len(shared), blocks_copied=copied, blocks_not_copied=not_copied, attrib_fields=attrib_fields, attrib_fixed=attrib_fixed,
                        linked_images=n_images)
             if a.register and row["sheet"].startswith("FRAME"):
                 print(f"  {cid}: scaled frame ({row['sheet']}); not auto-registered. Add by hand with --sheet once the real sheet size is known.")
@@ -359,7 +375,7 @@ def main():
     json.dump({"drawings_read": len(files), "skipped": skipped, "clusters": report}, open(out / "clusters.json", "w", encoding="utf-8"), indent=1)
     print(f"{len(files)} DXF read, {sum(r['drawings'] for r in report)} clustered, {len(skipped)} skipped, {len(report)} cluster(s)")
     for r in report:
-        print(f"  {r['cluster']:<34} {r['drawings']:>4} drawings  end client {r['end_client'] or ('mixed ' + str(r['end_client_counts']) if r['end_client_counts'] else '-'):<24} fields {len(r['fields'])}  " + ("DRAFT written" if r["draft"] else f"under --min-count {a.min_count}, no draft"))
+        print(f"  {r['cluster']:<34} {r['drawings']:>4} drawings  end client {r['end_client'] or ('mixed ' + str(r['end_client_counts']) if r['end_client_counts'] else '-'):<24} fields {len(r['fields'])}+{len(r.get('attrib_fields', []))}  " + ("DRAFT written" if r["draft"] else f"under --min-count {a.min_count}, no draft"))
     for s, why in skipped[:10]:
         print(f"  skipped {s}: {why}")
 

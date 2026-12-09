@@ -30,6 +30,19 @@ def title_block(m, W, H, ox, oy, rng, n, client_value):
     m.add_blockref("LOGO", (x + 125, oy + 14))
 
 
+def attrib_title(d, m, W, H, ox, oy, rng, n):
+    """A title block that is one block with attributes: the values are the job's, the block is the template's."""
+    x = ox + W - 10 - 180
+    b = d.blocks.new("TITLEBLK")
+    for a, bb in (((0, 0), (0, 50)), ((0, 25), (170, 25)), ((60, 0), (60, 25)), ((0, 50), (170, 50))):
+        b.add_line(a, bb)
+    for i, tag in enumerate(("DRAWING_NO", "REV", "TITLE", "CLIENT")):
+        b.add_attdef(tag, (2 + (60 if tag == "REV" else 0), 6 if i < 2 else 30 + 8 * (i - 2)), dxfattribs={"height": 3.5})
+    ins = m.add_blockref("TITLEBLK", (x, oy + 10))
+    ins.add_auto_attribs({"DRAWING_NO": f"D{rng.randint(10000, 99999)}M-{n}", "REV": rng.choice("ABCD"),
+                          "TITLE": rng.choice(["PUMP SKID", "RACK GA", "FLANGE"]), "CLIENT": "ATTRIB MINE"})
+
+
 def make(path, kind, rng, n):
     d = ezdxf.new("R2010"); logo(d); m = d.modelspace()
     ox, oy = rng.randint(0, 800), rng.randint(0, 600)
@@ -43,11 +56,15 @@ def make(path, kind, rng, n):
         g = 0.8
         for a, b in (((ox + g, oy), (ox + W - g, oy)), ((ox + W, oy + g), (ox + W, oy + H - g)), ((ox + W - g, oy + H), (ox + g, oy + H)), ((ox, oy + H - g), (ox, oy + g))):
             m.add_line(a, b)
+    elif kind == "attrib":
+        m.add_lwpolyline([(ox, oy), (ox + W, oy), (ox + W, oy + H), (ox, oy + H)], close=True)
     elif kind == "block":
         f = d.blocks.new("FRAME")
         f.add_lwpolyline([(0, 0), (W, 0), (W, H), (0, H)], close=True)
         m.add_blockref("FRAME", (ox, oy))
-    if kind != "noborder":
+    if kind == "attrib":
+        attrib_title(d, m, W, H, ox, oy, rng, n)
+    elif kind != "noborder":
         title_block(m, W, H, ox, oy, rng, n, "BIG MINE" if kind in ("lwpoly",) else "")
     for _ in range(rng.randint(2, 6)):     # drawing content, some of it strays into the title block area
         a = (ox + rng.uniform(30, 380), oy + rng.uniform(40, 270))
@@ -64,6 +81,7 @@ def main(out):
     for i in range(4): make(f"{out}/CLIENTB/J{i}.dxf", "lines", rng, i)
     for i in range(4): make(f"{out}/CLIENTC/J{i}.dxf", "block", rng, i)
     for i in range(4): make(f"{out}/CLIENTD/J{i}.dxf", "gappy", rng, i)
+    for i in range(4): make(f"{out}/CLIENTE/J{i}.dxf", "attrib", rng, i)
     make(f"{out}/CLIENTB/odd.dxf", "odd", rng, 0)
     make(f"{out}/CLIENTB/noborder.dxf", "noborder", rng, 0)
 
