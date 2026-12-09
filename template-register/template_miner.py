@@ -350,13 +350,21 @@ def main():
                         imp.finalize()
                     except Exception:
                         pass
-            n_images = sum(1 for _ in ezdxf.readfile(members[0]["file"]).modelspace().query("IMAGE")) if True else 0
+            image_paths = []                     # linked (external) images such as a logo: the file is NOT copied; its path is listed so it can be kept with the template
+            try:
+                _d0 = ezdxf.readfile(members[0]["file"])
+                for _im in _d0.modelspace().query("IMAGE"):
+                    _def = _im.image_def
+                    image_paths.append(getattr(_def.dxf, "filename", "") if _def is not None else "")
+            except Exception:
+                pass
+            n_images = len(image_paths)
             if fields:
                 m2.add_blockref("TITLE_FIELDS", (0, 0))
             draft = out / "drafts" / f"{cid}.dxf"
             d.saveas(draft)
             row.update(draft=str(draft), fields=fields, shared_entities=len(shared), blocks_copied=copied, blocks_not_copied=not_copied, attrib_fields=attrib_fields, attrib_fixed=attrib_fixed,
-                       linked_images=n_images)
+                       linked_images=n_images, linked_image_files=image_paths)
             if a.register and row["sheet"].startswith("FRAME"):
                 print(f"  {cid}: scaled frame ({row['sheet']}); not auto-registered. Add by hand with --sheet once the real sheet size is known.")
             elif a.register:
