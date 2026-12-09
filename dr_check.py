@@ -36,8 +36,8 @@ def segments(msp, ignore):
             pts = [(p[0], p[1]) for p in e.get_points("xy")]
             if e.closed and pts:
                 pts.append(pts[0])
-            for a, b in zip(pts, pts[1:]):
-                yield e.dxf.handle, layer, a, b
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                yield f"{e.dxf.handle}.{i}", layer, a, b     # each edge has its own id, so a polyline's edges count as touching each other
 
 
 def dist_pt_seg(p, a, b):
