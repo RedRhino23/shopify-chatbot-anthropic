@@ -60,5 +60,21 @@ check("refuses a work folder under Q:", r.returncode != 0)
 # re-run skips finished conversions
 r = subprocess.run(cmd, capture_output=True, text=True)
 check("second run is safe", r.returncode == 0, r.stdout + r.stderr)
+
+# ---- AutoCAD branch with a fake accoreconsole: which script variant works is found by trying them in turn
+fakeacc = HERE / "fake_accoreconsole.sh"
+fakeacc.chmod(fakeacc.stat().st_mode | stat.S_IEXEC)
+sample = work / "sample.csv"
+for accept, expect in (("plain", ',"plain"\n'), ("ver", ',"plain gave no DXF; ver"\n'), ("saveas", ',"plain gave no DXF; ver gave no DXF; saveas"\n')):
+    od = tmp / f"acc_{accept}"
+    env = dict(os.environ, FAKE_ACCEPT=accept)
+    subprocess.run([pwsh, "-NoProfile", "-File", str(ROOT / "dwg_to_dxf_batch.ps1"), "-Manifest", str(sample), "-OutDir", str(od), "-Work", str(tmp / f"w_{accept}"),
+                    "-Tool", "autocad", "-Console", str(fakeacc), "-Limit", "2"], capture_output=True, text=True, env=env)
+    lg = (od / "convert-log.csv").read_text() if (od / "convert-log.csv").exists() else ""
+    check(f"autocad branch: variant '{accept}' found by trying in turn", expect in lg, lg)
+od = tmp / "acc_none"
+subprocess.run([pwsh, "-NoProfile", "-File", str(ROOT / "dwg_to_dxf_batch.ps1"), "-Manifest", str(sample), "-OutDir", str(od), "-Work", str(tmp / "w_none"),
+                "-Tool", "autocad", "-Console", str(fakeacc), "-Limit", "1"], capture_output=True, text=True, env=dict(os.environ, FAKE_ACCEPT="none"))
+check("autocad branch: when no variant works the log says no-output and which were tried", "no-output" in (od / "convert-log.csv").read_text() and "saveas gave no DXF" in (od / "convert-log.csv").read_text())
 print("all checks pass" if not fails else f"{len(fails)} failed: {fails}")
 sys.exit(1 if fails else 0)

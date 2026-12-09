@@ -14,7 +14,7 @@ Written 09/12/2026 while QD was down. The Python tools and both PowerShell scrip
     powershell -ExecutionPolicy Bypass -File .\run_template_pipeline.ps1 -MasterList C:\dr-staging\drawing-master-list-2026-11-14.csv -WhatIf
     powershell -ExecutionPolicy Bypass -File .\dwg_to_dxf_batch.ps1 -Manifest C:\dr-staging\template-run\manifest.csv -Client AFJ -TestOne
 (The second command needs `manifest.csv`; make it first with `python manifest_from_master_list.py C:\dr-staging\drawing-master-list-2026-11-14.csv --out C:\dr-staging\template-run\manifest.csv`.)
-Open the DXF it wrote in `C:\dr-staging\dxf\AFJ\` in AutoCAD or Open CAD Studio. If it looks right, go on. If `convert-log.csv` says `no-output`, the AutoCAD answers need changing: tell the review chat, or try `-Tool libredwg` (needs `dwg2dxf.exe`).
+Open the DXF it wrote in `C:\dr-staging\dxf\AFJ\` in AutoCAD or Open CAD Studio. If it looks right, go on. The script tries three ways of telling AutoCAD to write the DXF (plain DXFOUT, DXFOUT with an explicit 2018 format, SAVEAS) and stops at the first that makes a file. The last column of `convert-log.csv` says which one worked, for example `plain gave no DXF; ver`. If all three say no DXF, send me that log line, or try `-Tool libredwg` (needs `dwg2dxf.exe`).
 
 ## Step 2: the real small run
     powershell -ExecutionPolicy Bypass -File .\run_template_pipeline.ps1 -MasterList C:\dr-staging\drawing-master-list-2026-11-14.csv -PerClient 12 -EndClients C:\dr-staging\tools\template-register\end_clients.toml

@@ -7,7 +7,8 @@
   folder, converts the copy to DXF, and logs the result. Re-run safely: files already converted are skipped.
   Tool autocad : AutoCAD Mechanical's console (accoreconsole /product ACM), the route ADR-0010 chose while the licence lasts.
   Tool libredwg: the LibreDWG dwg2dxf command line (GPL, run only as a separate program), the documented fallback.
-  NOT YET TRIED ON QD. Run with -TestOne first and open the DXF before a bigger run.
+  AutoCAD: three script variants (plain, ver, saveas) are tried in turn until a DXF appears; the log's error column says which one worked.
+  -Variants plain,ver limits which are tried. NOT YET TRIED ON QD. Run with -TestOne first and open the DXF before a bigger run.
 
 .EXAMPLE
   .\dwg_to_dxf_batch.ps1 -Manifest C:\dr-staging\manifest.csv -TestOne
@@ -21,6 +22,7 @@ param(
   [string]$Console = '',
   [string]$DwgToDxf = 'dwg2dxf.exe',
   [string]$Client = '',
+  [string[]]$Variants = @(),
   [int]$Limit = 0,
   [int]$TimeoutSec = 180,
   [switch]$TestOne,
@@ -68,21 +70,38 @@ foreach ($r in $rows) {
   $t0 = Get-Date
   try {
     Copy-Item -LiteralPath $r.path -Destination $copy -Force          # the original is only ever read
+    $used = ''
     if ($Tool -eq 'autocad') {
-      $scr = Join-Path $Work ("{0}.scr" -f $id)
-      # FILEDIA/CMDDIA 0 so commands take typed answers. DXFOUT: file name, V for version, 2018, Enter to accept the default accuracy.
-      $lines = @('FILEDIA', '0', 'CMDDIA', '0', '_.DXFOUT', ('"' + $out + '"'), 'V', '2018', '', '_.QUIT', 'Y')
-      Set-Content -LiteralPath $scr -Value $lines -Encoding ascii
-      $argList = @('/product', 'ACM', '/i', ('"' + $copy + '"'), '/s', ('"' + $scr + '"'), '/l', 'en-US')
-      $p = Start-Process -FilePath $Console -ArgumentList $argList -PassThru -WindowStyle Hidden
-      if (-not $p.WaitForExit($TimeoutSec * 1000)) { $p.Kill(); throw "timed out after $TimeoutSec s" }
+      # Script variants, tried in turn until a DXF appears. The command-line prompts of DXFOUT were not checked on QD, so there are three.
+      #  plain : DXFOUT, file name, Enter (accept the defaults: ASCII, current DXF format, 16 places). The safest; tried first.
+      #  ver   : DXFOUT, file name, V, 2018, Enter (asks for the 2018 DXF format explicitly).
+      #  saveas: SAVEAS, DXF, file name, Enter (the SAVEAS route; its prompts differ by release).
+      $scripts = [ordered]@{
+        plain  = @('FILEDIA', '0', 'CMDDIA', '0', '_.DXFOUT', ('"' + $out + '"'), '', '_.QUIT', 'Y')
+        ver    = @('FILEDIA', '0', 'CMDDIA', '0', '_.DXFOUT', ('"' + $out + '"'), 'V', '2018', '', '_.QUIT', 'Y')
+        saveas = @('FILEDIA', '0', 'CMDDIA', '0', '_.SAVEAS', 'DXF', ('"' + $out + '"'), '', '_.QUIT', 'Y')
+      }
+      foreach ($name in $scripts.Keys) {
+        if ($Variants.Count -and ($Variants -notcontains $name)) { continue }
+        $scr = Join-Path $Work ("{0}.scr" -f $id)
+        Set-Content -LiteralPath $scr -Value $scripts[$name] -Encoding ascii
+        $argList = @('/product', 'ACM', '/i', ('"' + $copy + '"'), '/s', ('"' + $scr + '"'), '/l', 'en-US')
+        $sp = @{ FilePath = $Console; ArgumentList = $argList; PassThru = $true }
+        if (-not ($IsLinux -or $IsMacOS)) { $sp['WindowStyle'] = 'Hidden' }   # Windows only; the parameter does not exist on Linux
+        $p = Start-Process @sp
+        if (-not $p.WaitForExit($TimeoutSec * 1000)) { try { $p.Kill() } catch {} ; $used = "$name timed out; " }
+        if ((Test-Path -LiteralPath $out) -and ((Get-Item -LiteralPath $out).Length -gt 0)) { $used += $name; break }
+        $used += "$name gave no DXF; "
+        if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue }
+      }
     } else {
       & $DwgToDxf -y -o $out $copy 2>&1 | Out-Null
+      $used = 'libredwg'
     }
     $sec = [int]((Get-Date) - $t0).TotalSeconds
     if ((Test-Path -LiteralPath $out) -and ((Get-Item -LiteralPath $out).Length -gt 0)) {
-      Add-Log $id $r.path $out 'ok' $sec (Get-Item -LiteralPath $out).Length ''
-    } else { Add-Log $id $r.path $out 'no-output' $sec 0 'tool ran but wrote no DXF' }
+      Add-Log $id $r.path $out 'ok' $sec (Get-Item -LiteralPath $out).Length $used
+    } else { Add-Log $id $r.path $out 'no-output' $sec 0 "tool ran but wrote no DXF ($used)" }
   } catch {
     Add-Log $id $r.path $out 'error' ([int]((Get-Date) - $t0).TotalSeconds) 0 $_.Exception.Message
   } finally {
