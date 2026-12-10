@@ -16,6 +16,7 @@ SUITES = [
     ("PowerShell scripts (fake converters)", ["template-register/tests/test_powershell.py"] + ([PW] if PW else [])),
     ("overlay check", ["overlay-check/tests/run_tests.py"]),
     ("weld symbol check", ["as1100-profile/test_weld_symbols.py"]),
+    ("QD watchdog logic", ["qd-watchdog/tests/test_watchdog.py"] + ([PW] if PW else [])),
     ("sign-off page", ["signoff/tests/test_signoff.py"]),
 ]
 bad = 0
